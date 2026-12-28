@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HemoLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C16 2 6 14 6 20a10 10 0 0020 0C26 14 16 2 16 2z' fill='%23B3202F'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Fraunces:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EBDB;--surface:#FFF9F0;--ink:#2B1215;--muted:#7A5A56;--red:#B3202F;--red2:#7E1220;--line:#E6D3BC;--beige:#EAD7BC;--ok:#2F7D4F;--warn:#C77D1A}
+[data-theme=dark]{--bg:#170C0E;--surface:#241316;--ink:#F5E8D8;--muted:#B79C92;--red:#E0495A;--red2:#B3202F;--line:#3A2024;--beige:#3A2A26;--ok:#5CC389;--warn:#E8A23C}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .3s,color .3s}
+[dir=ltr] body{font-family:'Cairo',system-ui,sans-serif}
+h1,h2,h3,.brand b{font-family:'Fraunces','Cairo',serif}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{width:100%;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0 .25rem}
+.top{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.4rem;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:.6rem;margin-inline-end:auto}
+.brand b{font-size:1.5rem;color:var(--red)}
+.brand small{display:block;color:var(--muted);font-size:.75rem;margin-top:-4px}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 62px)}
+nav{background:var(--surface);border-inline-end:1px solid var(--line);padding:1rem .7rem;display:flex;flex-direction:column;gap:.25rem}
+nav a{padding:.65rem .9rem;border-radius:10px;cursor:pointer;color:var(--ink);display:flex;gap:.6rem;align-items:center}
+nav a:hover{background:var(--beige)}
+nav a.on{background:var(--red);color:#fff}
+main{padding:1.6rem;max-width:1150px;width:100%}
+h2{font-size:1.7rem;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.4rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem;border-inline-start:5px solid var(--red)}
+.stat b{font-size:2rem;font-family:'Fraunces',serif;color:var(--red);display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.2rem;margin-bottom:1.2rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.6rem .7rem;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+.tag{padding:.15rem .6rem;border-radius:99px;font-size:.8rem;background:var(--beige)}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--red)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 1rem;align-items:end}
+.bar{height:12px;border-radius:6px;background:var(--red);min-width:4px}
+.row{display:flex;align-items:center;gap:.7rem;margin:.35rem 0}
+.row span:first-child{width:90px}
+.auth{max-width:430px;margin:5vh auto;padding:2rem;background:var(--surface);border:1px solid var(--line);border-radius:22px;text-align:center}
+.auth .hero{font-family:'Fraunces','Cairo',serif;font-size:1.25rem;color:var(--red);margin:.5rem 0 1rem}
+.auth form{text-align:start}
+.toast{position:fixed;bottom:1.2rem;inset-inline-start:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:12px;z-index:9}
+.alert{background:var(--beige);border-inline-start:5px solid var(--red);padding:.8rem 1rem;border-radius:10px;margin-bottom:1rem}
+.drop{animation:beat 1.8s ease-in-out infinite;transform-origin:center}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.drop{animation:none}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--line)}}
+
+.netw{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.2rem}
+.stage{position:relative;height:500px;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;perspective:1800px}
+.board{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translate(-50%,-50%) scale(var(--s,.8));transition:transform .6s}
+.board.iso{transform:translate(-50%,-50%) scale(var(--s,.6)) rotateX(56deg) rotateZ(-36deg)}
+.board::before{content:'';position:absolute;inset:-26px;background:var(--beige);border:2px solid var(--line);border-radius:14px}
+.nd{position:absolute;box-sizing:border-box;background:var(--surface);border:2px solid var(--red2);border-radius:10px;padding:10px;transform-style:preserve-3d;transition:box-shadow .3s}
+.iso .nd{box-shadow:5px 5px 0 var(--red2),10px 10px 0 var(--line)}
+.nd.pulse{box-shadow:0 0 0 4px var(--red),0 0 28px var(--red)}
+.lbl{font-weight:800;font-size:15px;line-height:1.15;transform-origin:left top}
+.iso .lbl{transform:translateZ(1px)}
+.lbl small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:3px}
+.bags{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.bg{width:11px;height:11px;border-radius:2px;display:block}
+.bg.a{background:var(--red)}.bg.r{background:var(--red2)}.bg.q{border:2px solid var(--warn)}.bg.p{background:var(--warn)}
+.rts{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.rt{fill:none;stroke:var(--red);stroke-width:3}
+.rt.done{opacity:.35}
+.rt.live{stroke-dasharray:10 8;animation:fl 1s linear infinite;filter:drop-shadow(0 0 6px var(--red))}
+@keyframes fl{to{stroke-dashoffset:-18}}
+.pk{fill:var(--red);filter:drop-shadow(0 0 8px var(--red))}
+.pb{display:flex;align-items:center;gap:.8rem;margin-top:1rem;padding:.8rem 1rem}
+.pb input{flex:1;accent-color:var(--red)}
+.pb select{width:auto}
+.lg{max-height:280px;overflow:auto;font-size:14px}
+.lg div{padding:.4rem .3rem;border-bottom:1px solid var(--line)}
+.lg .cur{background:var(--beige);font-weight:700}
+.lg .brk{color:var(--red)}
+.lg small{color:var(--muted)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.mini div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;border-inline-start:4px solid var(--red)}
+.mini b{display:block;font-size:1.5rem;color:var(--red)}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:13px;margin:.6rem 0;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:.35rem}
+@media(max-width:1000px){.netw{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rt.live{animation:none}}
+
+.nd{cursor:pointer}
+.nd.on{outline:3px solid var(--red2);outline-offset:3px}
+.nd.shake{animation:sh .5s 3;border-color:var(--red)}
+@keyframes sh{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.chip{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--beige);color:var(--ink)}
+.chip.bad{background:var(--red);color:#fff;font-weight:700}
+.lane{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10px;color:var(--muted);min-height:14px}
+.lane span{width:86px;flex:none}
+.lane div{display:flex;gap:3px;flex-wrap:wrap}
+.tk{width:12px;height:12px;border-radius:50%;display:block}
+.tk.s{background:var(--red)}.tk.u{background:var(--warn)}.tk.r{background:var(--muted)}
+.fx{position:absolute;right:8px;top:-12px;font-weight:800;font-size:13px;color:var(--red);background:var(--surface);border:1px solid var(--red);border-radius:99px;padding:1px 9px;white-space:nowrap;pointer-events:none;animation:rise 1.8s ease-out forwards}
+.fx.bad{background:var(--red);color:#fff}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
+.pk2{fill:var(--red2);stroke:var(--surface);stroke-width:3;filter:drop-shadow(0 0 10px var(--red))}
+.srow{display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--line);font-size:14px}
+.srow .badt{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.fx,.nd.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="brand">
+  <svg class="drop" width="38" height="44" viewBox="0 0 38 44" aria-hidden="true"><path d="M19 2C19 2 4 20 4 29a15 15 0 0030 0C34 20 19 2 19 2z" fill="var(--red)"/><path d="M9 28h6l3-6 4 12 3-6h4" fill="none" stroke="#FFF9F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b>HemoLink</b><small data-t="slogan"></small></div>
+ </div>
+ <button class="btn ghost sm" id="lang"></button>
+ <button class="btn ghost sm" id="theme"></button>
+ <button class="btn sm" id="out" hidden></button>
+</div>
+<div id="app"></div>
+<script>
+const T={
+en:{slogan:"Vein to vein, life renewed.",date:"Date",net:"Live network",iso:"Isometric",flat:"Top view",routes:"Routes",evlog:"Event replay",ev_donation:"Donation accepted at",ev_deferred:"Donor deferred at",ev_shipment:"Shipment",ev_breach:"Temperature breach",ev_temp:"Temperature reading",centersP:"Blood centers",hospitalsP:"Hospitals",inflight:"In transit",openreq:"Open requests",bagsl:"Bags",nodata:"No events yet",selhint:"Click a center or hospital to inspect it",storageU:"Storage units",map:"Nearest center",book:"Book appointment",appts:"Appointments",slot:"Time slot",myap:"My appointments",cancel:"Cancel",Booked:"Booked",Cancelled:"Cancelled",Completed:"Completed",notyet:"You can donate again only 56 days after your last donation",already:"You already have an upcoming appointment",full:"This slot is full",noslot:"No free slots",dist:"Distance",directions:"Directions",yourloc:"You",act:"Action",setT:"Update temperature",upd:"Update",Breach:"Temperature breach",Operational:"Operational",brhint:"If a unit drifts more than 2°C from its target, the database quarantines every bag inside it automatically.",brmsg:"Breach! {n} units moved to quarantine",Donor:"Donor",gifts:"Rewards",hi:"Welcome",lvl:"Level",Bronze:"Bronze",Silver:"Silver",Gold:"Gold",ptsleft:"points to next level",nextdon:"You can donate again on",nowok:"You can donate today!",hist:"Your donations",redeem:"Redeem",needpts:"Not enough points",myv:"My vouchers",copy:"Copy",copied:"Copied",alertT:"Emergency alert",send:"Send alert",msg:"Message",needed:"needed urgently",help:"Can you help? Visit your nearest blood center.",newreward:"Add reward",titleen:"Title (English)",titlear:"Title (Arabic)",partner:"Partner",cost:"Points cost",stock:"Stock",nov:"No vouchers yet",nodon:"No donations yet",yourgrp:"Blood group",outstock:"Out of stock",reason:"Deferral reason",vol:"Volume (mL)",login:"Sign in",signup:"Create account",user:"Username",pass:"Password",name:"Full name",role:"Role",Specialist:"Blood bank specialist",Physician:"Hospital physician",Admin:"Network administrator",logout:"Sign out",dash:"Dashboard",inv:"Inventory",donors:"Donors",donate:"Record donation",req:"Requisitions",newreq:"New requisition",ship:"Shipments",stor:"Cold storage",rep:"Reports",users:"Users",acct:"Account",bad:"Wrong username or password",avail:"Available units",quar:"In quarantine",near:"Expiring in 5 days",pend:"Pending requests",totd:"Registered donors",grp:"Stock by blood group",short:"Low stock groups",none:"All groups are well stocked",fefo:"Sorted first-expiry-first-out",barcode:"Barcode",comp:"Component",bg:"Group",exp:"Expires",left:"Days left",status:"Status",center:"Center",hospital:"Hospital",phone:"Phone",points:"Points",don:"Donations",first:"First name",last:"Last name",nid:"National ID",dob:"Birth date",gender:"Gender",abo:"ABO group",rh:"Rh",add:"Add donor",donor:"Donor",sys:"Systolic BP",dia:"Diastolic BP",hb:"Hemoglobin (g/dL)",wt:"Weight (kg)",save:"Save",deferred:"Donor deferred: ",ok:"Done",units:"Units",urg:"Urgency",Stat_Trauma:"Stat trauma",Urgent_Surgical:"Urgent surgical",Routine:"Routine",match:"Best matches",use:"Reserve",dispatch:"Dispatch shipment",deliver:"Mark delivered",cooler:"Cooler",wast:"Wastage by component",byc:"Available units by center",topd:"Top donors",expl:"Units expiring this week",old:"Current password",new:"New password",change:"Change password",newuser:"Add user",hospadd:"Register hospital",facility:"Facility name",tier:"Tier",city:"City",email:"Dispatch email",addr:"Dock address",er:"ER count",screen:"Screening",screenb:"Certify unit",neg:"Negative",pos:"Positive",temp:"Temp °C",bags:"Bags",type:"Type",weak:"Password must be at least 8 characters",dup:"Already exists",err:"Something went wrong",Available:"Available",Quarantine:"Quarantine",Reserved:"Reserved",Disposed:"Disposed",Transfused:"Transfused",Pending:"Pending",Fulfilled:"Fulfilled",Partial:"Partial",Eligible:"Eligible",Deferred:"Deferred",LowHemoglobin:"low hemoglobin",LowWeight:"low weight",BloodPressure:"blood pressure out of range",RecentDonation:"donated within 56 days",rewards:"Each completed donation earns 50 points.",physc:"Physician profile",dispatched:"Dispatched",delivered:"Delivered",pending2:"On the way",reg:"New here? Create an account",have:"Have an account? Sign in",needreview:"Select a requisition to see matches"},
+ar:{slogan:"من وريد لوريد.. حياة تتجدد",date:"التاريخ",net:"الشبكة الحية",iso:"مائل",flat:"من فوق",routes:"المسارات",evlog:"إعادة الأحداث",ev_donation:"تبرع مقبول في",ev_deferred:"تأجيل متبرع في",ev_shipment:"شحنة",ev_breach:"تجاوز حرارة",ev_temp:"قراءة حرارة",centersP:"مراكز الدم",hospitalsP:"المستشفيات",inflight:"في الطريق",openreq:"طلبات مفتوحة",bagsl:"الأكياس",nodata:"لا توجد أحداث بعد",selhint:"اضغط على مركز أو مستشفى لعرض تفاصيله",storageU:"وحدات التخزين",map:"أقرب مركز",book:"حجز موعد",appts:"المواعيد",slot:"الموعد",myap:"مواعيدي",cancel:"إلغاء",Booked:"محجوز",Cancelled:"ملغي",Completed:"مكتمل",notyet:"يمكنك التبرع مجددًا بعد 56 يومًا من آخر تبرع",already:"لديك موعد قادم بالفعل",full:"هذا الموعد ممتلئ",noslot:"لا توجد مواعيد متاحة",dist:"المسافة",directions:"الاتجاهات",yourloc:"موقعك",act:"إجراء",setT:"تحديث الحرارة",upd:"تحديث",Breach:"تجاوز في الحرارة",Operational:"يعمل",brhint:"إذا ابتعدت حرارة الوحدة عن المستهدفة بأكثر من 2 درجة، تضع قاعدة البيانات كل الأكياس بداخلها في الحجر تلقائيًا.",brmsg:"تجاوز! تم نقل {n} وحدة إلى الحجر",Donor:"متبرع",gifts:"المكافآت",hi:"أهلاً",lvl:"المستوى",Bronze:"برونزي",Silver:"فضي",Gold:"ذهبي",ptsleft:"نقطة للمستوى التالي",nextdon:"يمكنك التبرع مجددًا في",nowok:"يمكنك التبرع اليوم!",hist:"تبرعاتك",redeem:"استبدال",needpts:"نقاطك غير كافية",myv:"قسائمي",copy:"نسخ",copied:"تم النسخ",alertT:"تنبيه طوارئ",send:"إرسال التنبيه",msg:"الرسالة",needed:"مطلوبة بشكل عاجل",help:"هل تستطيع المساعدة؟ زر أقرب مركز لنقل الدم.",newreward:"إضافة مكافأة",titleen:"العنوان (إنجليزي)",titlear:"العنوان (عربي)",partner:"الجهة الشريكة",cost:"تكلفة النقاط",stock:"المتاح",nov:"لا توجد قسائم بعد",nodon:"لا توجد تبرعات بعد",yourgrp:"فصيلة الدم",outstock:"نفدت الكمية",reason:"سبب التأجيل",vol:"الحجم (مل)",login:"تسجيل الدخول",signup:"إنشاء حساب",user:"اسم المستخدم",pass:"كلمة المرور",name:"الاسم بالكامل",role:"الدور",Specialist:"أخصائي بنك الدم",Physician:"طبيب المستشفى",Admin:"مسؤول الشبكة",logout:"خروج",dash:"لوحة المتابعة",inv:"المخزون",donors:"المتبرعون",donate:"تسجيل تبرع",req:"الطلبات",newreq:"طلب دم جديد",ship:"الشحنات",stor:"التخزين البارد",rep:"التقارير",users:"المستخدمون",acct:"حسابي",bad:"اسم المستخدم أو كلمة المرور غير صحيحة",avail:"وحدات متاحة",quar:"تحت الحجر",near:"تنتهي خلال 5 أيام",pend:"طلبات معلقة",totd:"متبرعون مسجلون",grp:"المخزون حسب فصيلة الدم",short:"فصائل مخزونها منخفض",none:"كل الفصائل متوفرة بكميات جيدة",fefo:"مرتبة بالأقرب انتهاءً أولاً",barcode:"الباركود",comp:"المكوّن",bg:"الفصيلة",exp:"الانتهاء",left:"الأيام المتبقية",status:"الحالة",center:"المركز",hospital:"المستشفى",phone:"الهاتف",points:"النقاط",don:"التبرعات",first:"الاسم الأول",last:"اسم العائلة",nid:"الرقم القومي",dob:"تاريخ الميلاد",gender:"النوع",abo:"فصيلة ABO",rh:"Rh",add:"إضافة متبرع",donor:"المتبرع",sys:"الضغط الانقباضي",dia:"الضغط الانبساطي",hb:"الهيموجلوبين (جم/ديسيلتر)",wt:"الوزن (كجم)",save:"حفظ",deferred:"تم تأجيل المتبرع: ",ok:"تم بنجاح",units:"الوحدات",urg:"الاستعجال",Stat_Trauma:"طوارئ حرجة",Urgent_Surgical:"جراحة عاجلة",Routine:"عادي",match:"أفضل الوحدات المطابقة",use:"حجز",dispatch:"إرسال شحنة",deliver:"تأكيد الاستلام",cooler:"الحافظة",wast:"الهالك حسب المكوّن",byc:"الوحدات المتاحة حسب المركز",topd:"أكثر المتبرعين",expl:"وحدات تنتهي هذا الأسبوع",old:"كلمة المرور الحالية",new:"كلمة المرور الجديدة",change:"تغيير كلمة المرور",newuser:"إضافة مستخدم",hospadd:"تسجيل مستشفى",facility:"اسم المنشأة",tier:"المستوى",city:"المدينة",email:"بريد الإرسال",addr:"عنوان الاستلام",er:"عدد غرف الطوارئ",screen:"الفحص",screenb:"اعتماد الوحدة",neg:"سلبي",pos:"إيجابي",temp:"الحرارة °م",bags:"الأكياس",type:"النوع",weak:"كلمة المرور 8 أحرف على الأقل",dup:"موجود بالفعل",err:"حدث خطأ ما",Available:"متاح",Quarantine:"حجر",Reserved:"محجوز",Disposed:"تم التخلص",Transfused:"تم النقل",Pending:"معلق",Fulfilled:"مكتمل",Partial:"جزئي",Eligible:"مؤهل",Deferred:"مؤجل",LowHemoglobin:"انخفاض الهيموجلوبين",LowWeight:"انخفاض الوزن",BloodPressure:"الضغط خارج النطاق",RecentDonation:"تبرع خلال آخر 56 يومًا",rewards:"كل تبرع مكتمل يمنح 50 نقطة.",physc:"ملف الطبيب",dispatched:"تم الإرسال",delivered:"تم الاستلام",pending2:"في الطريق",reg:"مستخدم جديد؟ أنشئ حسابًا",have:"لديك حساب؟ سجّل الدخول",needreview:"اختر طلبًا لعرض الوحدات المطابقة"}};
+let lang=localStorage.lang||'ar',theme=localStorage.theme||'light',me=null,L={},page='dash',pre=null;
+const $=s=>document.querySelector(s),t=k=>T[lang][k]||k;
+function apply(){document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';document.documentElement.dataset.theme=theme;$('#lang').textContent=lang=='ar'?'English':'عربي';$('#theme').textContent=theme=='dark'?'☀':'🌙';$('#out').textContent=t('logout');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))}
+$('#lang').onclick=()=>{lang=lang=='ar'?'en':'ar';localStorage.lang=lang;apply();me?shell():authView()};
+$('#theme').onclick=()=>{theme=theme=='dark'?'light':'dark';localStorage.theme=theme;apply()};
+$('#out').onclick=async()=>{await fetch('/api/logout',{method:'POST'});me=null;authView()};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3200)}
+async function api(u,m='GET',b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});let d=null;try{d=JSON.parse(await r.text(),(k,v)=>typeof v=='string'?v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])):v)}catch{}return{ok:r.ok,status:r.status,d}}
+function errMsg(r){const e=r.d&&r.d.error;return e=='notyet'?t('notyet'):e=='already'?t('already'):e=='full'?t('full'):e=='points'?t('needpts'):e=='stock'?t('outstock'):e=='weak'?t('weak'):e=='duplicate'?t('dup'):t('err')}
+const opts=(a,sel)=>a.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+const fv=f=>Object.fromEntries(new FormData(f));
+function field(n,l,ty='text',x=''){return`<div><label>${t(l)||l}</label><input name="${n}" type="${ty}" required ${x}></div>`}
+function sel(n,l,h){return`<div><label>${t(l)}</label><select name="${n}">${h}</select></div>`}
+const ABO=['A','B','AB','O'].map(x=>`<option>${x}</option>`).join(''),RH=['+','-'].map(x=>`<option>${x}</option>`).join('');
+function table(cols,rows){return`<div class="tw"><table><tr>${cols.map(c=>`<th>${t(c[1])}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r[c[0]],r):r[c[0]]??''}</td>`).join('')}</tr>`).join('')}</table></div>`}
+const tag=s=>`<span class="tag ${['Available','Fulfilled','Eligible'].includes(s)?'ok':['Quarantine','Pending','Partial','Reserved'].includes(s)?'warn':'bad'}">${t(s)}</span>`;
+const day=d=>`<span class="tag ${d<=3?'bad':d<=7?'warn':'ok'}">${d}</span>`;
+const dt=v=>v?new Date(v).toLocaleDateString(lang=='ar'?'ar-EG':'en-GB'):'';
+function authView(mode='in'){
+ $('#out').hidden=true;$('#app').innerHTML=`<div class="auth"><svg width="64" height="74" viewBox="0 0 38 44"><path d="M19 2C19 2 4 20 4 29a15 15 0 0030 0C34 20 19 2 19 2z" fill="var(--red)"/><path d="M9 28h6l3-6 4 12 3-6h4" fill="none" stroke="#FFF9F0" stroke-width="2.2" stroke-linecap="round"/></svg><div class="hero">${t('slogan')}</div>
+ <form id="af">${mode=='up'?field('name','name'):''}${field('username','user')}${field('password','pass','password')}
+ ${mode=='up'?sel('role','role',`<option value="Specialist">${t('Specialist')}</option><option value="Physician">${t('Physician')}</option><option value="Donor">${t('Donor')}</option>`)+`<div id="ex"></div>`:''}
+ <button class="btn" style="width:100%;margin-top:1.2rem">${t(mode=='in'?'login':'signup')}</button></form>
+ <p style="margin-top:1rem"><a href="#" id="sw" style="color:var(--red)">${t(mode=='in'?'reg':'have')}</a></p></div>`;
+ $('#sw').onclick=e=>{e.preventDefault();authView(mode=='in'?'up':'in')};
+ const af=$('#af');
+ if(mode=='up'){api('lookups').then(r=>{L=r.d;const f=()=>{const ro=af.role.value;$('#ex').innerHTML=ro=='Donor'?DF():ro=='Specialist'?sel('center','center',opts(L.centers)):sel('hospital','hospital',opts(L.hospitals))+sel('physician','physc',opts(L.physicians))};af.role.onchange=f;f()})}
+ af.onsubmit=async e=>{e.preventDefault();const r=await api(mode=='in'?'login':af.role.value=='Donor'?'register-donor':'register','POST',fv(af));if(!r.ok)return toast(mode=='in'?t('bad'):errMsg(r));if(mode=='up')return authView('in');me=r.d;shell()};
+}
+function menu(){const r=me.role;if(r=='Donor')return[['dash','🏠'],['book','📅'],['map','📍'],['gifts','🎁'],['acct','⚙']];const m=[['dash','🏠']];if(r!='Physician')m.push(['appts','📅'],['donate','🩸'],['donors','👥']);m.push(['inv','📦']);if(r=='Physician')m.push(['newreq','➕']);m.push(['req','📋'],['ship','🚚'],['stor','❄'],['map','📍'],['net','🛰'],['rep','📊']);if(r=='Admin')m.push(['gifts','🎁'],['users','🛡']);m.push(['acct','⚙']);return m}
+function shell(){$('#out').hidden=false;$('#app').innerHTML=`<div class="layout"><nav>${menu().map(m=>`<a data-p="${m[0]}" class="${m[0]==page?'on':''}">${m[1]} ${t(m[0])}</a>`).join('')}</nav><main id="m"></main></div>`;document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{page=a.dataset.p;shell()});api('lookups').then(r=>{L=r.d;views[page]()})}
+const M=h=>$('#m').innerHTML=h;
+const dtt=v=>v?new Date(v).toLocaleString(lang=='ar'?'ar-EG':'en-GB'):'';
+const DF=()=>field('nid','nid','text','pattern="\\d{14}" maxlength="14"')+field('dob','dob','date')+sel('gender','gender','<option value="M">M</option><option value="F">F</option>')+sel('abo','abo',ABO)+sel('rh','rh',RH)+field('phone','phone','tel');
+function alertForm(){$('#m').insertAdjacentHTML('beforeend',`<div class="card"><h3>🚨 ${t('alertT')}</h3><form id="af2" class="form">${sel('abo','abo',ABO)}${sel('rh','rh',RH)}${field('message','msg')}<button class="btn">${t('send')}</button></form></div>`);$('#af2').onsubmit=async e=>{e.preventDefault();const x=await api('alerts','POST',fv(e.target));x.ok?toast(t('ok')):toast(errMsg(x))}}
+async function donorDash(){const[p,al]=await Promise.all([api('donor/me'),api('alerts/active')]);const d=p.d,pr=d.profile,pts=pr.points,lv=pts>=300?'Gold':pts>=150?'Silver':'Bronze',nx=lv=='Bronze'?150:lv=='Silver'?300:null,pc=nx?Math.min(100,pts/nx*100):100,ok=!d.next||new Date(d.next)<=new Date();
+M(`<h2>${t('hi')}, ${pr.name} 👋</h2>${al.d.map(a=>`<div class="alert">🚨 <b>${a.grp}</b> ${t('needed')} — ${a.msg}<br>${t('help')}${me.role=='Donor'?`<br><button class="btn sm" data-bk>${t('book')}</button>`:''}</div>`).join('')}<div class="grid"><div class="stat"><b>${pts}</b>${t('points')}</div><div class="stat"><b>${pr.grp}</b>${t('yourgrp')}</div><div class="stat"><b>${t(lv)}</b>${t('lvl')}</div></div><div class="card"><div class="row"><span>${t(lv)}</span><div style="flex:1;height:14px;border-radius:7px;background:var(--beige)"><div class="bar" style="width:${pc}%;height:14px"></div></div><span>${nx?nx-pts+' '+t('ptsleft'):'🏆'}</span></div><p style="margin-top:.8rem">${ok?'✅ '+t('nowok'):'⏳ '+t('nextdon')+' '+dt(d.next)}</p></div><div class="card"><h3>${t('hist')}</h3>${d.history.length?table([['time','date',dt],['center','center'],['volume','vol'],['reason','reason',v=>v?t(v):'✔']],d.history):t('nodon')}</div>`);document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{page='book';shell()})}
+const views={
+async dash(){if(me.role=='Donor')return donorDash();const d=(await api('dashboard')).d,mx=Math.max(1,...d.byGroup.map(x=>x.n));
+ M(`<h2>${t('dash')}</h2><div class="grid"><div class="stat"><b>${d.available}</b>${t('avail')}</div><div class="stat"><b>${d.quarantine}</b>${t('quar')}</div><div class="stat"><b>${d.nearExpiry}</b>${t('near')}</div><div class="stat"><b>${d.pending}</b>${t('pend')}</div><div class="stat"><b>${d.donors}</b>${t('totd')}</div></div>
+ <div class="card"><h3>${t('grp')}</h3>${d.byGroup.map(x=>`<div class="row"><span>${x.grp}</span><div class="bar" style="width:${x.n/mx*70}%"></div><span>${x.n}</span></div>`).join('')}</div>
+ <div class="alert"><b>${t('short')}:</b> ${d.shortage.length?d.shortage.map(x=>x.grp).join(' • '):t('none')}</div>`);if(me.role!='Physician')alertForm()},
+async inv(){const r=(await api('inventory')).d,can=me.role!='Physician';
+ M(`<h2>${t('inv')}</h2><p style="color:var(--muted);margin-bottom:1rem">${t('fefo')}</p><div class="card">${table([['Unit_Barcode','barcode'],['Component_Name','comp'],['grp','bg',(v,r)=>r.ABO_Group+r.Rh_Factor],['Center_Name','center'],['Expiry_Date','exp',dt],['Days_Left','left',day],['Current_Status','status',tag]].concat(can?[['Unit_Barcode','screen',(v,r)=>r.Current_Status=='Quarantine'?`<button class="btn sm" data-c="${v}">${t('screenb')}</button>`:r.Current_Status=='Available'?`<button class="btn ghost sm" data-d="${v}">${t('Disposed')}</button>`:'']]:[]),r)}</div>`);
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{await api('screening','POST',{barcode:b.dataset.c,hiv:'Negative',hbv:'Negative',hcv:'Negative',syphilis:'Negative'});views.inv()});
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('units/status','POST',{barcode:b.dataset.d,status:'Disposed'});views.inv()})},
+async donors(){const r=(await api('donors')).d;
+ M(`<h2>${t('donors')}</h2><div class="card"><h3>${t('add')}</h3><form id="f" class="form">${field('first','first')}${field('last','last')}${field('nid','nid','text','pattern="\\d{14}" maxlength="14"')}${field('dob','dob','date')}${sel('gender','gender','<option value="M">M</option><option value="F">F</option>')}${sel('abo','abo',ABO)}${sel('rh','rh',RH)}${field('phone','phone','tel')}<button class="btn">${t('save')}</button></form></div><div class="card"><p style="color:var(--muted)">${t('rewards')}</p>${table([['name','name'],['grp','bg'],['phone','phone'],['status','status',tag],['donations','don'],['points','points']],r)}</div>`);
+ $('#f').onsubmit=async e=>{e.preventDefault();const x=await api('donors','POST',fv(e.target));x.ok?(toast(t('ok')),views.donors()):toast(errMsg(x))}},
+async donate(){M(`<h2>${t('donate')}</h2><div class="card"><form id="f" class="form">${sel('donor','donor',opts(L.donors))}${sel('center','center',opts(L.centers))}${field('sys','sys','number','min="40" max="260"')}${field('dia','dia','number','min="30" max="160"')}${field('hb','hb','number','step="0.1" min="3" max="25"')}${field('weight','wt','number','step="0.1" min="20" max="250"')}<button class="btn">${t('save')}</button></form></div>`);
+ $('#f').onsubmit=async e=>{e.preventDefault();const x=await api('donations','POST',fv(e.target));if(!x.ok)return toast(errMsg(x));toast(x.d.deferred?t('deferred')+t(x.d.reason):t('ok')+' • +50')}},
+async newreq(){M(`<h2>${t('newreq')}</h2><div class="card"><form id="f" class="form">${field('nid','nid','text','pattern="\\d{14}" maxlength="14"')}${sel('abo','abo',ABO)}${sel('rh','rh',RH)}${sel('component','comp',opts(L.components))}${field('units','units','number','min="1" max="50" value="1"')}${sel('urgency','urg',['Stat_Trauma','Urgent_Surgical','Routine'].map(x=>`<option value="${x}">${t(x)}</option>`).join(''))}<button class="btn">${t('save')}</button></form></div>`);
+ $('#f').onsubmit=async e=>{e.preventDefault();const x=await api('requisitions','POST',fv(e.target));x.ok?(toast(t('ok')),page='req',shell()):toast(errMsg(x))}},
+async req(){const r=(await api('requisitions')).d,staff=me.role!='Physician';
+ M(`<h2>${t('req')}</h2><div class="card">${table([['hospital','hospital'],['physician','Physician'],['component','comp'],['grp','bg'],['units','units'],['urgency','urg',v=>t(v)],['time','exp',dt],['status','status',tag]].concat(staff?[['id','match',(v,r)=>r.status!='Fulfilled'?`<button class="btn sm" data-m="${v}">${t('match')}</button>`:'']]:[]),r)}</div><div id="mt"></div>`);
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const id=b.dataset.m,m=(await api(`requisitions/${id}/matches`)).d;$('#mt').innerHTML=`<div class="card"><h3>${t('match')}</h3>${table([['Unit_Barcode','barcode'],['grp','bg'],['Center_Name','center'],['Days_Left','left',day],['Unit_Barcode','use',v=>`<button class="btn sm" data-u="${v}">${t('use')}</button>`]],m)}</div>`;document.querySelectorAll('[data-u]').forEach(u=>u.onclick=async()=>{await api(`requisitions/${id}/fulfill`,'POST',{barcode:u.dataset.u});toast(t('ok'));views.req()})})},
+async ship(){const r=(await api('shipments')).d,ad=me.role=='Admin';
+ M(`<h2>${t('ship')}</h2>${ad?`<div class="card"><form id="f" class="form">${sel('center','center',opts(L.centers))}${sel('hospital','hospital',opts(L.hospitals))}<button class="btn">${t('dispatch')}</button></form></div>`:''}<div class="card">${table([['center','center'],['hospital','hospital'],['cooler','cooler'],['dispatched','dispatched',dt],['delivered','delivered',(v,r)=>v?dt(v):ad?`<button class="btn sm" data-s="${r.id}">${t('deliver')}</button>`:t('pending2')]],r)}</div>`);
+ if(ad){$('#f').onsubmit=async e=>{e.preventDefault();await api('admin/shipments','POST',fv(e.target));views.ship()};document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{await api(`admin/shipments/${b.dataset.s}/deliver`,'POST');views.ship()})}},
+async stor(){const r=(await api('storage')).d,st=me.role=='Specialist'||me.role=='Admin';M(`<h2>${t('stor')}</h2><div class="card">${table([['center','center'],['type','type'],['target','temp'],['current','temp',(v,r)=>`<span class="tag ${Math.abs(r.current-r.target)>2?'bad':'ok'}">${r.current}</span>`],['bags','bags',(v,r)=>`${r.bags}/${r.cap}`],['status','status',v=>`<span class="tag ${v=='Breach'?'bad':'ok'}">${v=='Breach'?'⚠ ':''}${t(v=='Breach'?'Breach':'Operational')}</span>`]].concat(st?[['id','setT',(v,r)=>`<input type="number" step="0.1" id="tp${v}" value="${r.current}" style="width:90px"> <button class="btn sm" data-t="${v}">${t('upd')}</button>`]]:[]),r)}</div>${st?`<p style="color:var(--muted)">${t('brhint')}</p>`:''}`);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const x=await api('storage/temp','POST',{id:b.dataset.t,temp:$('#tp'+b.dataset.t).value});x.ok?(toast(x.d.breach?'⚠ '+t('brmsg').replace('{n}',x.d.quarantined):t('ok')),views.stor()):toast(errMsg(x))})},
+async map(){const r=(await api('map')).d,dflt={lat:30.0444,lon:31.2357};const pos=await new Promise(res=>{if(!navigator.geolocation)return res(dflt);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),()=>res(dflt),{timeout:4000})});
+const hv=(a,b,c,d)=>{const x=Math.PI/180,u=(c-a)*x,v=(d-b)*x,s=Math.sin(u/2)**2+Math.cos(a*x)*Math.cos(c*x)*Math.sin(v/2)**2;return 12742*Math.asin(Math.sqrt(s))};
+r.forEach(c=>c.km=hv(pos.lat,pos.lon,c.lat,c.lon));r.sort((a,b)=>a.km-b.km);
+const la=[...r.map(c=>c.lat),pos.lat],lo=[...r.map(c=>c.lon),pos.lon],a0=Math.min(...la)-.15,a1=Math.max(...la)+.15,o0=Math.min(...lo)-.15,o1=Math.max(...lo)+.15,X=v=>30+(v-o0)/(o1-o0)*370,Y=v=>20+(a1-v)/(a1-a0)*240;
+M(`<h2>${t('map')}</h2><div class="card"><svg viewBox="0 0 600 280" width="100%" role="img" style="background:var(--beige);border-radius:12px">${r.map((c,i)=>`<line x1="${X(pos.lon)}" y1="${Y(pos.lat)}" x2="${X(c.lon)}" y2="${Y(c.lat)}" stroke="var(--red)" stroke-width="${i?1:2.5}" stroke-dasharray="5 5" opacity=".6"/><circle cx="${X(c.lon)}" cy="${Y(c.lat)}" r="${i?9:13}" fill="var(--red)"><title>${c.name}</title></circle><text x="${X(c.lon)+16}" y="${Y(c.lat)+4}" fill="var(--ink)" font-size="13">${c.name}</text>`).join('')}<circle cx="${X(pos.lon)}" cy="${Y(pos.lat)}" r="7" fill="var(--ink)"/><text x="${X(pos.lon)+10}" y="${Y(pos.lat)-9}" fill="var(--ink)" font-size="12">${t('yourloc')}</text></svg></div><div class="card">${table([['name','center',(v,c)=>(r[0]===c?'⭐ ':'')+v],['city','city'],['km','dist',v=>v.toFixed(1)+' km'],['stock','units'],['id','act',(v,c)=>`<a class="btn ghost sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}">${t('directions')}</a>${me.role=='Donor'?` <button class="btn sm" data-b="${v}">${t('book')}</button>`:''}`]],r)}</div>`);
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{pre=+b.dataset.b;page='book';shell()})},
+async book(){const[c,m]=await Promise.all([api('map'),api('appointments/mine')]);const cid=pre||c.d[0].id;pre=null;
+M(`<h2>${t('book')}</h2><div class="card"><form id="bf" class="form">${sel('center','center',opts(c.d))}<div><label>${t('slot')}</label><select name="slot" id="sl"></select></div><button class="btn">${t('book')}</button></form></div><div class="card"><h3>${t('myap')}</h3>${table([['center','center'],['slot','slot',dtt],['status','status',v=>t(v)],['id','cancel',(v,r)=>r.status=='Booked'?`<button class="btn ghost sm" data-x="${v}">${t('cancel')}</button>`:'']],m.d)}</div>`);
+const f=$('#bf');f.center.value=cid;
+const ld=async()=>{const s=await api('slots?center='+f.center.value);$('#sl').innerHTML=s.d.length?s.d.map(x=>`<option value="${x.slot}">${dtt(x.slot)} (${x.free})</option>`).join(''):`<option value="">${t('noslot')}</option>`};
+f.center.onchange=ld;ld();
+f.onsubmit=async e=>{e.preventDefault();const x=await api('appointments','POST',fv(f));x.ok?(toast(t('ok')),views.book()):toast(errMsg(x))};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await api(`appointments/${b.dataset.x}/cancel`,'POST');views.book()})},
+async appts(){const r=(await api('appointments/upcoming')).d;M(`<h2>${t('appts')}</h2><div class="card">${table([['slot','slot',dtt],['donor','donor'],['grp','bg'],['center','center'],['status','status',v=>t(v)],['id','act',(v,r)=>r.status=='Booked'?`<button class="btn sm" data-d="${v}">${t('Completed')}</button>`:'']],r)}</div>`);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api(`appointments/${b.dataset.d}/complete`,'POST');views.appts()})},
+async net(){clearInterval(window._nt);const d=(await api('network')).d,E=[...d.events].reverse(),W=920,nw=262,nh=168,gap=212;
+const rows=Math.max(d.centers.length,d.hospitals.length),H=48+rows*gap,off=n=>(rows-n)*gap/2;
+const cp=d.centers.map((c,i)=>({...c,x:24,y:24+i*gap+off(d.centers.length),u:d.storage.filter(s=>s.c==c.id)})),hp=d.hospitals.map((h,i)=>({...h,x:W-24-nw,y:24+i*gap+off(d.hospitals.length)}));
+const sq=(n,cl,m)=>Array.from({length:Math.min(n,m)},()=>`<i class="bg ${cl}"></i>`).join(''),tk=(n,cl)=>Array.from({length:Math.min(n,14)},()=>`<i class="tk ${cl}"></i>`).join('');
+const ic=u=>/Freezer/.test(u.type)?'🧊':/Agitator/.test(u.type)?'↻':'❄',bad=u=>Math.abs(u.cur-u.tgt)>2||u.st=='Breach',route={};
+const paths=d.shipments.map(s=>{const c=cp.find(x=>x.id==s.c),h=hp.find(x=>x.id==s.h);if(!c||!h)return'';const x1=c.x+nw,y1=c.y+nh/2,x2=h.x,y2=h.y+nh/2,m=(x1+x2)/2,p=`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;route[c.name+'|'+h.name]=p;return`<path d="${p}" class="rt ${s.delivered?'done':'live'}"/>${s.delivered?'':`<circle r="7" class="pk"><animateMotion dur="3.2s" repeatCount="indefinite" path="${p}"/></circle><circle r="5" class="pk"><animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="${p}"/></circle>`}`}).join('');
+const pos=o=>`left:${o.x}px;top:${o.y}px;width:${nw}px;height:${nh}px`;
+const nodes=cp.map(c=>`<div class="nd" data-k="c" data-i="${c.id}" data-n="${c.name}" style="${pos(c)}"><div class="lbl">${c.name}<small>${t('Available')} ${c.avail} · ${t('Quarantine')} ${c.quar} · ${t('Reserved')} ${c.res}</small></div><div class="bags">${sq(c.avail,'a',26)}${sq(c.res,'r',6)}${sq(c.quar,'q',8)}</div><div class="chips">${c.u.map(u=>`<span class="chip ${bad(u)?'bad':''}">${ic(u)} ${u.cur}°</span>`).join('')}</div></div>`).join('')+hp.map(h=>`<div class="nd" data-k="h" data-i="${h.id}" data-n="${h.name}" style="${pos(h)}"><div class="lbl">${h.name}<small>${t('openreq')}: ${h.pending}</small></div><div class="lane"><span>${t('Stat_Trauma')}</span><div>${tk(h.stat,'s')}</div></div><div class="lane"><span>${t('Urgent_Surgical')}</span><div>${tk(h.urgent,'u')}</div></div><div class="lane"><span>${t('Routine')}</span><div>${tk(h.routine,'r')}</div></div></div>`).join('');
+const tot=k=>d.centers.reduce((a,c)=>a+(+c[k]||0),0),inf=d.shipments.filter(s=>!s.delivered).length,oq=d.queues.reduce((a,q)=>a+q.n,0);
+M(`<h2>${t('net')}</h2><div class="netw"><div><div style="display:flex;gap:.5rem;margin-bottom:.6rem"><button class="btn sm" id="isob">${t('flat')}</button><button class="btn ghost sm" id="rtb">${t('routes')}</button></div><div class="stage" id="stg" style="height:560px"><div class="board iso" id="bd" style="width:${W}px;height:${H}px">${nodes}<svg class="rts" id="rs" width="${W}" height="${H}">${paths}<g id="fxg"></g></svg></div></div><div class="legend"><span><i class="bg a"></i>${t('Available')}</span><span><i class="bg r"></i>${t('Reserved')}</span><span><i class="bg q"></i>${t('Quarantine')}</span><span><i class="tk s"></i>${t('Stat_Trauma')}</span><span><i class="tk u"></i>${t('Urgent_Surgical')}</span><span><i class="tk r"></i>${t('Routine')}</span></div><div class="card pb"><button class="btn sm" id="pl">▶</button><input type="range" id="sl" min="0" max="${E.length}" value="${E.length}"><select id="sp"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select><span id="pos"></span></div></div>
+<div><div class="mini"><div><b>${tot('avail')}</b>${t('Available')}</div><div><b>${tot('quar')}</b>${t('Quarantine')}</div><div><b>${inf}</b>${t('inflight')}</div><div><b>${oq}</b>${t('openreq')}</div></div><div class="card" id="sel"><h3>${t('selhint')}</h3></div><div class="card"><h3>${t('evlog')}</h3><div class="lg" id="lg"></div></div></div></div>`);
+const bd=$('#bd'),fit=()=>{const f=Math.min(1,($('#stg').clientWidth-60)/W);bd.style.setProperty('--s',bd.classList.contains('iso')?f*.8:f)};fit();
+$('#isob').onclick=()=>{bd.classList.toggle('iso');$('#isob').textContent=t(bd.classList.contains('iso')?'flat':'iso');fit()};
+$('#rtb').onclick=()=>{const r=$('#rs');r.style.display=r.style.display=='none'?'':'none'};
+const sel=n=>{document.querySelectorAll('.nd').forEach(x=>x.classList.remove('on'));n.classList.add('on');const o=(n.dataset.k=='c'?cp:hp).find(x=>x.id==n.dataset.i);
+$('#sel').innerHTML=n.dataset.k=='c'?`<h3>${o.name}</h3><div class="mini"><div><b>${o.avail}</b>${t('Available')}</div><div><b>${o.quar}</b>${t('Quarantine')}</div><div><b>${o.res}</b>${t('Reserved')}</div></div><h3 style="font-size:1rem">${t('storageU')}</h3>${o.u.map(u=>`<div class="srow"><span>${ic(u)} ${u.type}</span><b class="${bad(u)?'badt':''}">${u.cur}° / ${u.tgt}°</b></div>`).join('')}`:`<h3>${o.name}</h3><div class="mini"><div><b>${o.stat}</b>${t('Stat_Trauma')}</div><div><b>${o.urgent}</b>${t('Urgent_Surgical')}</div><div><b>${o.routine}</b>${t('Routine')}</div></div>`};
+document.querySelectorAll('.nd').forEach(n=>n.onclick=()=>sel(n));
+const lg=$('#lg'),sl=$('#sl');
+const txt=e=>e.k=='donation'?`${t(e.b=='accepted'?'ev_donation':'ev_deferred')} ${e.a}`:e.k=='request'?`${t(e.b)} — ${e.a}`:e.k=='shipment'?`${t('ev_shipment')}: ${e.a} → ${e.b}`:e.k=='breach'?`⚠ ${t('ev_breach')} ${e.a}°C — ${e.b}`:`${t('ev_temp')} ${e.a}°C — ${e.b}`;
+const fx=(nm,s,cl)=>document.querySelectorAll('.nd').forEach(n=>{if(n.dataset.n==nm){const x=document.createElement('span');x.className='fx '+cl;x.textContent=s;n.append(x)}});
+const draw=()=>{const i=+sl.value,e=E[i-1];lg.innerHTML=E.slice(0,i).map((x,j)=>`<div class="${j==i-1?'cur':''} ${x.k=='breach'?'brk':''}">${txt(x)}<br><small>${dtt(x.t)}</small></div>`).reverse().join('')||t('nodata');$('#pos').textContent=`${i}/${E.length}`;
+document.querySelectorAll('.nd').forEach(n=>{n.querySelectorAll('.fx').forEach(x=>x.remove());n.classList.remove('shake');n.classList.toggle('pulse',!!e&&(n.dataset.n==e.a||n.dataset.n==e.b))});
+const g=$('#fxg');g.innerHTML='';
+if(e){if(e.k=='donation')fx(e.a,e.b=='accepted'?'+1 🩸':'✋','up');else if(e.k=='request')fx(e.a,'+1 '+t(e.b),'up');else if(e.k=='shipment'){const p=route[e.a+'|'+e.b];if(p)g.innerHTML=`<circle r="10" class="pk2"><animateMotion dur="1.8s" repeatCount="1" fill="freeze" path="${p}"/></circle>`}else if(e.k=='breach'){fx(e.b,'⚠ '+e.a+'°C','bad');document.querySelectorAll('.nd').forEach(n=>{if(n.dataset.n==e.b)n.classList.add('shake')})}}};
+sl.oninput=draw;draw();
+const stop=()=>{clearInterval(window._nt);$('#pl').textContent='▶'};
+$('#pl').onclick=()=>{if($('#pl').textContent=='⏸')return stop();if(+sl.value>=E.length)sl.value=0;$('#pl').textContent='⏸';window._nt=setInterval(()=>{if(+sl.value>=E.length)return stop();sl.value=+sl.value+1;draw()},900/+$('#sp').value)}},
+async rep(){const d=(await api('reports')).d,mx=a=>Math.max(1,...a.map(x=>x.units||x.disposed||x.points));const bars=(a,k,l)=>a.map(x=>`<div class="row"><span>${x[l]}</span><div class="bar" style="width:${x[k]/mx(a)*60}%"></div><span>${x[k]}</span></div>`).join('');
+ M(`<h2>${t('rep')}</h2><div class="card"><h3>${t('wast')}</h3>${bars(d.wastage,'disposed','component')}</div><div class="card"><h3>${t('byc')}</h3>${bars(d.byCenter,'units','center')}</div><div class="card"><h3>${t('topd')}</h3>${bars(d.topDonors,'points','name')}</div><div class="card"><h3>${t('expl')}</h3>${table([['Unit_Barcode','barcode'],['component','comp'],['grp','bg'],['center','center'],['Days_Left','left',day]],d.expiring)}</div><div class="card"><h3>${t('urg')}</h3>${table([['urgency','urg',v=>t(v)],['status','status',tag],['n','units']],d.urgency)}</div>`)},
+async users(){const u=(await api('admin/users')).d;
+ M(`<h2>${t('users')}</h2><div class="card"><form id="f" class="form">${field('name','name')}${field('username','user')}${field('password','pass','password')}${sel('role','role',['Admin','Specialist','Physician'].map(x=>`<option value="${x}">${t(x)}</option>`).join(''))}<div id="ex" style="grid-column:1/-1"></div><button class="btn">${t('newuser')}</button></form></div>
+ <div class="card"><h3>${t('hospadd')}</h3><form id="h" class="form">${field('name','facility')}${field('tier','tier')}${field('er','er','number')}${field('city','city')}${field('email','email','email')}${field('address','addr')}<button class="btn">${t('save')}</button></form></div><div class="card">${table([['Username','user'],['Full_Name','name'],['Role','role',v=>t(v)]],u)}</div>`);
+ const f=$('#f'),ex=()=>{const r=f.role.value;$('#ex').innerHTML=r=='Specialist'?sel('center','center',opts(L.centers)):r=='Physician'?sel('hospital','hospital',opts(L.hospitals))+sel('physician','physc',opts(L.physicians)):''};f.role.onchange=ex;ex();
+ f.onsubmit=async e=>{e.preventDefault();const x=await api('admin/users','POST',fv(f));x.ok?(toast(t('ok')),views.users()):toast(errMsg(x))};
+ $('#h').onsubmit=async e=>{e.preventDefault();const x=await api('admin/hospitals','POST',fv(e.target));x.ok?(toast(t('ok')),api('lookups').then(r=>L=r.d)):toast(errMsg(x))}},
+async gifts(){const dn=me.role=='Donor',ar=lang=='ar';const[r,v,p]=await Promise.all([api('rewards'),dn?api('vouchers'):{d:[]},dn?api('donor/me'):{d:null}]);const pts=p.d?p.d.profile.points:0;
+M(`<h2>${t('gifts')}</h2>${dn?`<div class="alert"><b>${pts}</b> ${t('points')}</div>`:''}<div class="grid">${r.d.map(x=>`<div class="stat" style="border-inline-start-color:var(--red2)"><span style="font-size:2rem">🎁</span><h3>${ar?x.ar:x.en}</h3><small style="color:var(--muted)">${x.partner}</small><b>${x.cost} ${t('points')}</b>${dn?`<button class="btn sm" data-r="${x.id}" ${pts<x.cost||x.stock<1?'disabled':''}>${x.stock<1?t('outstock'):pts<x.cost?t('needpts'):t('redeem')}</button>`:`<small>${t('stock')}: ${x.stock}</small>`}</div>`).join('')}</div>${dn?`<h3 style="margin:1rem 0">${t('myv')}</h3>${v.d.length?v.d.map(x=>`<div class="card" style="border-style:dashed;border-width:2px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><b>${ar?x.ar:x.en}</b><br><small>${x.partner} • ${dt(x.issued)}</small></div><code style="font-size:1.2rem;color:var(--red);font-weight:800">${x.code}</code><button class="btn ghost sm" data-k="${x.code}">${t('copy')}</button></div>`).join(''):`<p>${t('nov')}</p>`}`:''}${me.role=='Admin'?`<div class="card"><h3>${t('newreward')}</h3><form id="rf" class="form">${field('en','titleen')}${field('ar','titlear')}${field('partner','partner')}${field('cost','cost','number','min="1"')}${field('stock','stock','number','min="1"')}<button class="btn">${t('save')}</button></form></div>`:''}`);
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const x=await api(`rewards/${b.dataset.r}/redeem`,'POST');x.ok?(toast('🎉 '+x.d.code),views.gifts()):toast(errMsg(x))});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.k)}catch(e){}toast(t('copied'))});
+if($('#rf'))$('#rf').onsubmit=async e=>{e.preventDefault();const x=await api('admin/rewards','POST',fv(e.target));x.ok?(toast(t('ok')),views.gifts()):toast(errMsg(x))}},
+async acct(){M(`<h2>${t('acct')}</h2><div class="card"><p>${me.name} • ${t(me.role)}</p><form id="f" style="max-width:340px">${field('old','old','password')}${field('new','new','password')}<button class="btn" style="margin-top:1rem">${t('change')}</button></form></div>`);
+ $('#f').onsubmit=async e=>{e.preventDefault();const x=await api('password','POST',fv(e.target));x.ok?(toast(t('ok')),e.target.reset()):toast(x.d&&x.d.error=='old'?t('bad'):errMsg(x))}}
+};
+apply();
+api('me').then(r=>{if(r.ok){me=r.d;shell()}else authView()});
+</script>
+</body>
+</html>
